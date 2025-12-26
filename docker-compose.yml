@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # The new Kafka-compatible broker (No account needed!)
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    command:
+      - redpanda start
+      - --overprovisioned
+      - --smp 1
+      - --memory 512M
+      - --kafka-addr plaintext://0.0.0.0:29092,outside://0.0.0.0:9092
+      - --advertise-kafka-addr plaintext://redpanda:29092,outside://localhost:9092
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+
+  telemetry:
+    build: ./telemetry-agent
+    depends_on: [redpanda]
+    environment:
+      - KAFKA_BOOTSTRAP=redpanda:29092
+
+  injector:
+    build: ./anomaly-injector
+    restart: always
+
+  processor:
+    build: ./stream-processor
+    depends_on: [redpanda]
+    environment:
+      - KAFKA_BOOTSTRAP=redpanda:29092
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+
+  dashboard-backend:
+    build: ./dashboard/backend
+    depends_on: [redpanda]
+    ports:
+      - "4000:4000"
+    environment:
+      - KAFKA_BOOTSTRAP=redpanda:29092
+
+  dashboard-frontend:
+    build: ./dashboard/frontend
+    ports:
+      - "5173:5173"
