@@ -169,7 +169,3 @@ docker rm telemetry-agent anomaly-injector stream-processor
 MIT License © 2025 
 
 ---
-
-## Contributing
-
-Contributions welcome! Please open an issue or submit a pull request.
