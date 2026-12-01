@@ -163,9 +163,3 @@ docker rm telemetry-agent anomaly-injector stream-processor
 - ✅ Easy Docker deployment
 
 ---
-
-## License
-
-MIT License © 2025 
-
----
